@@ -1,0 +1,4 @@
+flask
+gunicorn
+azure-cosmos
+azure-identity

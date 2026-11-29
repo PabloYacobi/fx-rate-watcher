@@ -1,0 +1,25 @@
+# Terraform state and local variable files (state contains secrets)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.terraform.lock.hcl.bak
+
+# Secrets and local settings
+.env
+.env.*
+local.settings.json
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Build output
+*.zip
+.DS_Store

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FX Rate Watcher</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --muted:#94a3b8; --text:#e2e8f0; --up:#34d399; --down:#f87171; --accent:#38bdf8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { background:var(--card); border:2px solid transparent; border-radius:12px; padding:14px 16px; cursor:pointer; }
+  .card.active { border-color: var(--accent); }
+  .pair { color: var(--muted); font-size: 13px; }
+  .rate { font-size: 26px; font-weight: 600; margin: 2px 0; }
+  .chg.up { color: var(--up); } .chg.down { color: var(--down); } .chg { font-size: 13px; }
+  .panel { background:var(--card); border-radius:12px; padding:16px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  table { width:100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align:left; padding: 8px 6px; border-bottom: 1px solid #334155; }
+  th { color: var(--muted); font-weight: 500; }
+  .empty { color: var(--muted); font-size: 14px; }
+  .err { color: var(--down); }
+</style>
+</head>
+<body>
+<main>
+  <h1>FX Rate Watcher</h1>
+  <div class="sub" id="status">Loading…</div>
+  <div class="cards" id="cards"></div>
+  <div class="panel"><h2 id="chartTitle">History</h2><canvas id="chart" height="110"></canvas></div>
+  <div class="panel"><h2>Big moves</h2><div id="alerts" class="empty">Loading…</div></div>
+</main>
+<script>
+const PAIRS = {{ pairs | tojson }};
+let selected = PAIRS[0], chart;
+
+const fmt = (x, d=4) => x == null ? "–" : Number(x).toFixed(d);
+const when = ts => new Date(ts * 1000).toLocaleString();
+const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "just now" : m + " min ago"; };
+const label = p => p.replace("-", " / ");
+
+async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + " -> " + r.status); return r.json(); }
+
+async function loadCards() {
+  const data = await getJSON("/api/pairs");
+  document.getElementById("cards").innerHTML = data.map(d => {
+    const cls = d.change_pct == null ? "" : (d.change_pct >= 0 ? "up" : "down");
+    const chg = d.change_pct == null ? "no previous point" : (d.change_pct >= 0 ? "▲ " : "▼ ") + fmt(Math.abs(d.change_pct), 2) + "% vs previous update";
+    return `<div class="card ${d.pair === selected ? "active" : ""}" onclick="pick('${d.pair}')">
+      <div class="pair">${label(d.pair)}</div><div class="rate">${fmt(d.rate)}</div><div class="chg ${cls}">${chg}</div></div>`;
+  }).join("");
+}
+
+async function loadChart() {
+  const rows = await getJSON("/api/rates/" + selected + "?limit=120");
+  document.getElementById("chartTitle").textContent = label(selected) + " — history (" + rows.length + " points)";
+  const labels = rows.map(r => new Date(r.source_ts * 1000).toLocaleDateString());
+  const values = rows.map(r => r.rate);
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: { labels, datasets: [{ data: values, borderColor: "#38bdf8", backgroundColor: "rgba(56,189,248,.15)", fill: true, tension: .25, pointRadius: 2 }] },
+    options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#94a3b8" } }, y: { ticks: { color: "#94a3b8" } } } }
+  });
+}
+
+async function loadAlerts() {
+  const rows = await getJSON("/api/alerts?limit=15");
+  const el = document.getElementById("alerts");
+  if (!rows.length) { el.className = "empty"; el.textContent = "No big moves detected yet."; return; }
+  el.className = "";
+  el.innerHTML = "<table><tr><th>Pair</th><th>Move</th><th>From → to</th><th>Source update</th></tr>" +
+    rows.map(a => `<tr><td>${label(a.pair)}</td><td class="chg ${a.direction}">${a.pct_change > 0 ? "+" : ""}${fmt(a.pct_change, 2)}%</td>
+      <td>${fmt(a.from_rate)} → ${fmt(a.to_rate)}</td><td>${when(a.source_ts)}</td></tr>`).join("") + "</table>";
+}
+
+async function loadStatus() {
+  const s = await getJSON("/api/status");
+  document.getElementById("status").textContent = s.fetched_at
+    ? `Last checked ${ago(s.fetched_at)} · data source last updated ${when(s.source_ts)} · USD base`
+    : "Waiting for the first poll…";
+}
+
+async function pick(p) { selected = p; await refresh(); }
+async function refresh() {
+  try { await Promise.all([loadCards(), loadChart(), loadAlerts(), loadStatus()]); }
+  catch (e) { document.getElementById("status").innerHTML = '<span class="err">Could not load data: ' + e.message + "</span>"; }
+}
+refresh(); setInterval(refresh, 30000);
+</script>
+</body>
+</html>

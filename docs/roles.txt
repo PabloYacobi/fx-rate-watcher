@@ -1,0 +1,24 @@
+# Role assignments for FX Rate Watcher (2026-11-30 15:42 UTC)
+
+## Identities
+func-fx-u98bt (Function, system-assigned)          12637f2a-640f-4172-a956-5c97deeb50b9
+id-fx-dashboard-u98bt (Dashboard ACI, user-assigned)  af02bb38-152e-4eac-aed9-3ab6545496fe
+Deployer (signed-in user running Terraform)        05507a55-2998-41c1-9030-9be0e6f0e356
+
+## Azure RBAC role assignments in rg-fx-watcher
+Principal                    Role                         Scope
+Dashboard (user MI)          AcrPull                      rg-fx-watcher/providers/Microsoft.ContainerRegistry/registries/acrfxu98bt
+Deployer                     Key Vault Secrets Officer    rg-fx-watcher/providers/Microsoft.KeyVault/vaults/kv-fx-u98bt
+Function app (system MI)     Key Vault Secrets User       rg-fx-watcher/providers/Microsoft.KeyVault/vaults/kv-fx-u98bt
+Function app (system MI)     Storage Blob Data Owner      rg-fx-watcher/providers/Microsoft.Storage/storageAccounts/stfxu98bt
+
+## Cosmos DB data-plane role assignments (cosmos-fx-u98bt, scope = account)
+Dashboard (user MI)          Cosmos DB Built-in Data Reader
+Deployer                     Cosmos DB Built-in Data Contributor
+Function app (system MI)     Cosmos DB Built-in Data Contributor
+
+## Key-based access
+Cosmos DB disableLocalAuth:      true
+ACR adminUserEnabled:            false
+Function runtime storage:        identity-based (AzureWebJobsStorage__accountName), no connection string
+Function deployment storage:     SystemAssignedIdentity

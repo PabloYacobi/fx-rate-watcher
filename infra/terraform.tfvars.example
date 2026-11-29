@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+subscription_id = "00000000-0000-0000-0000-000000000000" # az account show --query id -o tsv
+location        = "francecentral"                        # a region your Azure for Students policy allows
+project         = "fx-watcher"                           # use your group name: it becomes the project=<group> tag
+
+# Optional
+# alert_threshold_pct = 0.5
+# Webhook: export TF_VAR_alert_webhook_url="https://hooks.slack.com/..." (do not write it here)

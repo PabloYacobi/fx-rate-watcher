@@ -1,0 +1,4 @@
+Dashboard URL: http://fx-dashboard-u98bt.francecentral.azurecontainer.io:8000
+API:           <url>/api/pairs  <url>/api/status  <url>/api/alerts  <url>/api/rates/USD-EUR
+Resource group: rg-fx-watcher (francecentral), subscription Azure for Students
+Captured: 2026-11-30 15:41 UTC

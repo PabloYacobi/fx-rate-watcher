@@ -1,0 +1,14 @@
+# az resource list -g rg-fx-watcher -o table   (2026-11-30 15:41 UTC)
+Name                                  ResourceGroup    Location       Type                                              Status
+------------------------------------  ---------------  -------------  ------------------------------------------------  ---------
+acrfxu98bt                            rg-fx-watcher    francecentral  Microsoft.ContainerRegistry/registries            Succeeded
+plan-fx-u98bt                         rg-fx-watcher    francecentral  Microsoft.Web/serverFarms                         Succeeded
+kv-fx-u98bt                           rg-fx-watcher    francecentral  Microsoft.KeyVault/vaults                         Succeeded
+stfxu98bt                             rg-fx-watcher    francecentral  Microsoft.Storage/storageAccounts                 Succeeded
+id-fx-dashboard-u98bt                 rg-fx-watcher    francecentral  Microsoft.ManagedIdentity/userAssignedIdentities  Succeeded
+log-fx-u98bt                          rg-fx-watcher    francecentral  Microsoft.OperationalInsights/workspaces          Succeeded
+cosmos-fx-u98bt                       rg-fx-watcher    francecentral  Microsoft.DocumentDB/databaseAccounts             Succeeded
+appi-fx-u98bt                         rg-fx-watcher    francecentral  Microsoft.Insights/components                     Succeeded
+func-fx-u98bt                         rg-fx-watcher    francecentral  Microsoft.Web/sites                               Succeeded
+Application Insights Smart Detection  rg-fx-watcher    global         microsoft.insights/actiongroups                   Succeeded
+ci-fx-dashboard-u98bt                 rg-fx-watcher    francecentral  Microsoft.ContainerInstance/containerGroups       Succeeded
